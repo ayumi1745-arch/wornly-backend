@@ -1,0 +1,7 @@
+{
+ "n_train": 371,
+ "alpha": 3,
+ "mae_jpy": 2351,
+ "baseline_mae_jpy": 2638,
+ "within_30pct": 0.466
+}

@@ -1,0 +1,10 @@
+.venv
+.env
+local.db
+tests
+__pycache__
+ml
+data
+docs
+.github
+README.md
