@@ -55,8 +55,20 @@ uv run python ml/build_index.py    # Gemini で説明・埋め込み、k-means�
 ```bash
 gcloud run deploy wornly-api --source . --region asia-northeast1 --allow-unauthenticated \
   --add-cloudsql-instances <PROJECT>:asia-northeast1:<INSTANCE> \
-  --set-secrets DATABASE_URL=database-url:latest,JWT_SECRET=jwt-secret:latest,GEMINI_API_KEY=gemini-api-key:latest
+  --set-secrets DATABASE_URL=database-url:latest,JWT_SECRET=jwt-secret:latest,GEMINI_API_KEY=gemini-api-key:latest \
+  --update-env-vars USE_VERTEX=true
 ```
+
+`USE_VERTEX=true` のとき、Gemini は API キーではなく Google Cloud の Vertex AI（請求先をつないだプロジェクトの有料枠）で呼ぶ。無料枠の 1 日 500 回の上限に当たらないようにするため。
+
+## 出品データの作り直し（好みモデル）
+
+```bash
+USE_VERTEX=true REBUILD_RPM=100 VERTEX_ACCESS_TOKEN=$(gcloud auth print-access-token) uv run python ml/rebuild_taste.py
+uv run python ml/eval_taste.py   # 自動の確かめ（data/eval_taste.json）
+```
+
+作り直した `app/seed/seed_items.json` は、公開し直すと起動時に本番の DB へ入れ替わる（`app/seed.py` の `resync_seed`）。
 
 ## テスト
 
