@@ -7,8 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .db import Base, SessionLocal, engine
-from .routers import auth, items, search, styles
-from .seed import seed_if_empty
+from .routers import auth, items, search, shelf, styles
+from .seed import migrate, resync_seed, seed_if_empty
 
 logger = logging.getLogger("wornly")
 
@@ -16,10 +16,14 @@ logger = logging.getLogger("wornly")
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
+    migrate(engine)
     with SessionLocal() as db:
         n = seed_if_empty(db)
         if n:
             logger.warning("デモ用の出品を %d 件入れました", n)
+        changed = resync_seed(db)
+        if changed:
+            logger.warning("デモ用の出品を新しいデータに入れ替えました：%s", changed)
     yield
 
 
@@ -32,7 +36,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for r in (auth.router, items.router, search.router, styles.router):
+for r in (auth.router, items.router, search.router, shelf.router, styles.router):
     app.include_router(r)
 
 

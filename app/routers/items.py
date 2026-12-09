@@ -13,7 +13,7 @@ from ..schemas import ClusterRef, DraftOut, RecommendOut, ItemCreateIn, ItemOut,
 from ..security import current_user, optional_user
 from ..services.images import read_upload, save_image, to_jpeg
 from ..services.presenter import item_out, items_out
-from ..services.recommend import recommend
+from ..services.recommend import PERSONAL_REASON, recommend
 from ..services.vectors import nearest_cluster, project_2d, similar_items
 
 router = APIRouter(tags=["items"])
@@ -53,10 +53,10 @@ def _get_item(db: Session, item_id: int) -> Item:
 
 @router.get("/recommendations", response_model=RecommendOut)
 def recommendations(db: Session = Depends(get_db), user: User | None = Depends(optional_user)) -> RecommendOut:
-    """あなたへのおすすめ。いいね・購入の履歴から好みのベクトルを作り、近い服を出す。"""
+    """あなたへのおすすめ。好きの棚・いいね・購入から好みモデルを作り、近い服を出す（services/recommend.py）。"""
     reason, pairs = recommend(db, user)
     outs = items_out(db, [i for i, _ in pairs], user)
-    return RecommendOut(reason=reason, personalized=reason.startswith("いいね"),
+    return RecommendOut(reason=reason, personalized=reason == PERSONAL_REASON,
                         items=[ScoredItem(item=o, score=s) for o, (_, s) in zip(outs, pairs)])
 
 

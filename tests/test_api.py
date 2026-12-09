@@ -15,7 +15,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image as PILImage  # noqa: E402
 
 from app import seed  # noqa: E402
-from app.ai import Category, ItemDescription, OutfitAnalysis, OutfitPiece, get_ai, normalize  # noqa: E402
+from app.ai import (Attrs, Category, Evidence, ItemDescription, OutfitAnalysis, OutfitPiece,  # noqa: E402
+                    ShelfPieceRead, ShelfRead, Usable, Visibility, get_ai, normalize)
 from app.main import app  # noqa: E402
 from app.routers import items as items_router  # noqa: E402
 
@@ -38,6 +39,17 @@ class FakeAI:
         return OutfitAnalysis(summary_ja="黒のワンピース", pieces=[OutfitPiece(
             category=Category("ワンピース"), name_ja="黒いワンピース", colors_ja=["ブラック"],
             style_tags_ja=["モード"], search_text_en="black dress")])
+
+    def read_shelf(self, image, mime_type):
+        attrs = Attrs(vividness="achromatic", brightness="dark", pattern="solid", texture="smooth",
+                      sweet_edgy="edgy", formality="casual", skin="some", retro="basic", fit="tight", length="short")
+        ev = Evidence(sweet_edgy_ja="黒の硬い生地", texture_ja="なめらか", fit_ja="体に沿う")
+        return ShelfRead(pieces=[
+            ShelfPieceRead(usable=Usable.ok, category=Category("ワンピース"), visibility=Visibility.full,
+                           evidence=ev, attrs=attrs, search_text_en="black sleek dress"),
+            ShelfPieceRead(usable=Usable.not_clothing, category=Category("トップス"), visibility=Visibility.full,
+                           evidence=ev, attrs=attrs, search_text_en="black leather bag"),
+        ])
 
 
 def _seed_file(path):
@@ -153,3 +165,23 @@ def test_recommendations_follow_likes(client):
     assert rec["personalized"] is True
     assert dress["id"] not in [r["item"]["id"] for r in rec["items"]]
     assert rec["items"][0]["item"]["category"] == "ワンピース"
+
+
+def test_shelf_drives_recommendations(client):
+    h = _signup(client, "shelf@example.com")
+    before = client.get("/recommendations", headers=h).json()
+    assert before["personalized"] is False
+    r = client.post("/shelf", files={"file": ("a.jpg", _jpeg(), "image/jpeg")}, headers=h)
+    assert r.status_code == 201, r.text
+    shot = r.json()
+    assert shot["status"] == "ok" and [p["category"] for p in shot["pieces"]] == ["ワンピース"]  # バッグは外れる
+    assert shot["thumb"].startswith("data:image/jpeg;base64,")
+    rec = client.get("/recommendations", headers=h).json()
+    assert rec["personalized"] is True
+    assert rec["items"][0]["item"]["title"] == "商品0"  # black dress
+    # 棚は本人にしか見えない
+    other = _signup(client, "other-shelf@example.com")
+    assert client.get("/shelf", headers=other).json() == []
+    assert client.delete(f"/shelf/{shot['id']}", headers=other).status_code == 404
+    assert client.delete(f"/shelf/{shot['id']}", headers=h).status_code == 204
+    assert client.get("/recommendations", headers=h).json()["personalized"] is False

@@ -66,6 +66,8 @@ class Item(Base):
     # AI 用：見た目を英語で書いた文と、その埋め込み（ベクトル）
     search_text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(JSON)
+    # 好みモデル用：要素 10 個（app/taste/attributes.py のキー → 値）。古いデータは None
+    attrs: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     cluster_id: Mapped[int | None] = mapped_column(ForeignKey("style_clusters.id"), index=True)
     map_x: Mapped[float | None]
     map_y: Mapped[float | None]
@@ -95,3 +97,35 @@ class Like(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ShelfShot(Base):
+    """好きの棚に置いたスクショ。人が写っているので、本人だけが取れる（/images には置かない）。"""
+
+    __tablename__ = "shelf_shots"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    thumb: Mapped[bytes] = mapped_column(LargeBinary)  # 棚の一覧に出す小さな JPEG
+    status: Mapped[str] = mapped_column(String(20))    # ok / no_clothes / failed
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    pieces: Mapped[list["ShelfPiece"]] = relationship(back_populates="shot", cascade="all, delete-orphan")
+
+
+class ShelfPiece(Base):
+    """棚のスクショに写っていた服 1 着（好みモデルの「棚の服」）。"""
+
+    __tablename__ = "shelf_pieces"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    shot_id: Mapped[int] = mapped_column(ForeignKey("shelf_shots.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    category: Mapped[str] = mapped_column(String(30))
+    visibility: Mapped[str] = mapped_column(String(20))
+    attrs: Mapped[dict] = mapped_column(JSON)
+    search_text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(JSON)
+    weight: Mapped[float]
+
+    shot: Mapped[ShelfShot] = relationship(back_populates="pieces")

@@ -134,3 +134,15 @@ class RecommendOut(BaseModel):
     reason: str
     personalized: bool
     items: list[ScoredItem]
+
+
+class ShelfPieceOut(BaseModel):
+    category: str
+
+
+class ShelfShotOut(BaseModel):
+    id: int
+    thumb: str          # data:image/jpeg;base64,...（本人にだけ返す）
+    status: str         # ok / no_clothes / failed
+    pieces: list[ShelfPieceOut]
+    created_at: datetime
