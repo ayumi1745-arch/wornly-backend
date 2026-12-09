@@ -27,7 +27,8 @@ app = FastAPI(title="Wornly API", description="好きな雰囲気を、AI が覚
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origin_list,
-    allow_origin_regex=r"https://.*\.vercel\.app",
+    # 自分の Vercel プロジェクト（本番と、プレビューの wornly-xxxx.vercel.app）だけを許す
+    allow_origin_regex=r"https://wornly(-[a-z0-9-]+)?\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )

@@ -15,13 +15,13 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 
 @router.post("/image", response_model=ImageSearchOut)
-async def search_by_image(
+def search_by_image(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     user: User | None = Depends(optional_user),
     ai: AIClient = Depends(get_ai),
 ) -> ImageSearchOut:
-    jpeg = to_jpeg(await read_upload(file))
+    jpeg = to_jpeg(read_upload(file))
     analysis = ai.analyze_outfit(jpeg, "image/jpeg")
     if not analysis.pieces:
         raise HTTPException(422, "服が写っている画像を選んでください")

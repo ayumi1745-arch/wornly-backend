@@ -74,14 +74,14 @@ def similar(item_id: int, db: Session = Depends(get_db), user: User | None = Dep
 
 
 @router.post("/items/draft", response_model=DraftOut)
-async def create_draft(
+def create_draft(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
     ai: AIClient = Depends(get_ai),
 ) -> DraftOut:
     """出品写真を送ると、AI がタイトル・説明・カテゴリ・スタイル・価格の下書きを作る。"""
-    jpeg = to_jpeg(await read_upload(file))
+    jpeg = to_jpeg(read_upload(file))
     desc = ai.describe_item(jpeg, "image/jpeg")
     image = save_image(db, jpeg, user.id)
     vec = ai.embed([desc.search_text_en])[0]

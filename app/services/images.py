@@ -12,8 +12,8 @@ MAX_BYTES = 10 * 1024 * 1024
 MAX_SIDE = 900
 
 
-async def read_upload(file: UploadFile) -> bytes:
-    data = await file.read()
+def read_upload(file: UploadFile) -> bytes:
+    data = file.file.read()
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "画像は 10MB までです")
     if not (file.content_type or "").startswith("image/"):
