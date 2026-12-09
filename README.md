@@ -1,13 +1,13 @@
-# Mitsuke（ミツケ）バックエンド — スクショで、服が見つかるフリマ
+# Wornly（ウォーンリー）バックエンド — 好きな雰囲気を、AI が覚えておくフリマ
 
 Pinterest や Instagram で見つけた「いいな」の服。スクショを置くだけで、AI が服を 1 着ずつ読み取り、見た目の近い服をフリマの出品から探します。
 
 UTokyo Tech Club ハッカソン 2026（テーマ「次世代フリマアプリ」、AI コース）の提出物です。
 
-- 公開先（フロントエンド・Vercel）：https://mitsuke-eight.vercel.app
-- バックエンド（Cloud Run）：https://mitsuke-api-461363489025.asia-northeast1.run.app
-- API の仕様書：https://mitsuke-api-461363489025.asia-northeast1.run.app/docs
-- フロントエンドのリポジトリ：https://github.com/ayumi1745-arch/mitsuke-frontend
+- 公開先（フロントエンド・Vercel）：https://wornly-two.vercel.app
+- バックエンド（Cloud Run）：https://wornly-api-461363489025.asia-northeast1.run.app
+- API の仕様書：https://wornly-api-461363489025.asia-northeast1.run.app/docs
+- フロントエンドのリポジトリ：https://github.com/ayumi1745-arch/wornly-frontend
 - 設計（画面遷移・ER 図・API・AI の仕組み）：[docs/design.md](docs/design.md)
 
 ## できること
@@ -38,7 +38,7 @@ uv sync
 uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
 ```
 
-フロントエンドは [mitsuke-frontend](https://github.com/ayumi1745-arch/mitsuke-frontend) を見てください。
+フロントエンドは [wornly-frontend](https://github.com/ayumi1745-arch/wornly-frontend) を見てください。
 
 ## データとモデルを作り直す
 
@@ -53,8 +53,8 @@ uv run python ml/build_index.py    # Gemini で説明・埋め込み、k-means�
 ## 公開（Cloud Run）
 
 ```bash
-gcloud run deploy mitsuke-api --source . --region asia-northeast1 --allow-unauthenticated \
-  --add-cloudsql-instances <PROJECT>:asia-northeast1:mitsuke-db \
+gcloud run deploy wornly-api --source . --region asia-northeast1 --allow-unauthenticated \
+  --add-cloudsql-instances <PROJECT>:asia-northeast1:<INSTANCE> \
   --set-secrets DATABASE_URL=database-url:latest,JWT_SECRET=jwt-secret:latest,GEMINI_API_KEY=gemini-api-key:latest
 ```
 

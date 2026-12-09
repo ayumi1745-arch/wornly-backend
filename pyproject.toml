@@ -1,7 +1,7 @@
 [project]
-name = "mitsuke-backend"
+name = "wornly-backend"
 version = "0.1.0"
-description = "スクショで見つかる服のフリマ Mitsuke のバックエンド"
+description = "Wornly（好きな雰囲気を、AI が覚えておくフリマ）のバックエンド"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

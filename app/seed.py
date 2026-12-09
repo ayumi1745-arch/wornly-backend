@@ -10,8 +10,8 @@ from .models import Item, StyleCluster, User
 from .security import hash_password
 
 SEED_FILE = Path(__file__).resolve().parent / "seed" / "seed_items.json"
-DEMO_SELLERS = [("ゆい", "demo-seller-1@mitsuke.test"), ("はると", "demo-seller-2@mitsuke.test"),
-                ("みお", "demo-seller-3@mitsuke.test")]
+DEMO_SELLERS = [("ゆい", "demo-seller-1@wornly.test"), ("はると", "demo-seller-2@wornly.test"),
+                ("みお", "demo-seller-3@wornly.test")]
 
 
 def seed_if_empty(db: Session) -> int:

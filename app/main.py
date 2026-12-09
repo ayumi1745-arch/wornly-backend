@@ -1,4 +1,4 @@
-"""Mitsuke（ミツケ）：スクショから好きなスタイルの服が見つかるフリマ。"""
+"""Wornly（ウォーンリー）：好きな雰囲気を、AI が覚えておくフリマ。"""
 import logging
 from contextlib import asynccontextmanager
 
@@ -10,7 +10,7 @@ from .db import Base, SessionLocal, engine
 from .routers import auth, items, search, styles
 from .seed import seed_if_empty
 
-logger = logging.getLogger("mitsuke")
+logger = logging.getLogger("wornly")
 
 
 @asynccontextmanager
@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Mitsuke API", description="スクショから好きなスタイルの服が見つかるフリマ", lifespan=lifespan)
+app = FastAPI(title="Wornly API", description="好きな雰囲気を、AI が覚えておくフリマ", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origin_list,
